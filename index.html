@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182b43">
+  <meta name="description" content="Make your ND polo personal. Explore embroidery fonts in a live preview and submit your prototype design.">
+  <title>ND Polo Studio — Make it yours</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23182b43'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Georgia' font-size='31' fill='%23d9b66b'%3END%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="./" aria-label="ND Polo Studio home"><span class="monogram">ND</span><span>POLO STUDIO</span></a><span class="edition">THE PERSONAL EDITION <span> / </span> 001</span><span class="prototype-badge">Interactive prototype</span></header>
+  <main>
+    <div class="intro"><div><p class="eyebrow">A CLASSIC. YOUR SIGNATURE.</p><h1>Make it <em>yours.</em></h1><p class="intro-copy">Choose your embroidery. See it come to life. Submit your design.</p></div><div class="step-note"><span>01</span> Customize <i></i><span>02</span> Submit</div></div>
+    <div class="studio">
+      <section class="preview-panel" aria-label="Live polo preview">
+        <div class="preview-top"><span>YOUR ND POLO</span><span class="live-label"><b></b> LIVE PREVIEW</span></div>
+        <div class="polo-stage">
+          <svg id="polo" viewBox="0 0 600 600" role="img" aria-labelledby="polo-title polo-desc">
+            <title id="polo-title">Your customized ND polo</title><desc id="polo-desc">Navy polo with gold ND embroidery in Classic Serif.</desc>
+            <defs>
+              <linearGradient id="fabric-shade" x1="0" x2="1"><stop stop-color="#000" stop-opacity=".19"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset=".65" stop-color="#fff" stop-opacity=".01"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+              <pattern id="pique" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h1M2 3h1" stroke="#fff" stroke-opacity=".10" stroke-width=".6"/></pattern>
+              <filter id="shadow" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="0" dy="15" stdDeviation="13" flood-color="#162033" flood-opacity=".17"/></filter>
+              <path id="polo-shape" d="M229 92 Q300 112 371 92 L440 127 Q457 135 467 157 L511 249 L435 285 L408 238 L416 507 Q300 526 184 507 L192 238 L165 285 L89 249 L133 157 Q143 135 160 127 Z"/>
+            </defs>
+            <ellipse cx="300" cy="539" rx="135" ry="12" fill="#172a42" opacity=".07"/>
+            <g filter="url(#shadow)"><use href="#polo-shape" id="polo-body" fill="#182b43"/><use href="#polo-shape" fill="url(#fabric-shade)"/><use href="#polo-shape" fill="url(#pique)"/>
+              <path d="M229 92 Q300 115 371 92 L352 143 L300 160 L248 143Z" fill="#0b1523" opacity=".6"/>
+              <path class="collar" d="M229 92 L214 128 L260 187 L300 137 Q259 135 229 92Z" fill="#213952"/>
+              <path class="collar" d="M371 92 L386 128 L340 187 L300 137 Q341 135 371 92Z" fill="#213952"/>
+              <path d="M290 145 L310 145 L310 251 L290 251Z" fill="#000" opacity=".13"/>
+              <path d="M291 159 V250 M310 159 V250 M189 493 Q300 511 411 493 M98 240 L164 271 M502 240 L436 271" fill="none" stroke="#fff" stroke-opacity=".15"/>
+              <g fill="#eee8db" opacity=".8"><circle cx="300" cy="179" r="3"/><circle cx="300" cy="209" r="3"/><circle cx="300" cy="239" r="3"/></g>
+              <path d="M192 238 Q203 195 180 157 M408 238 Q397 195 420 157 M213 294 Q202 395 215 467 M385 286 Q399 386 388 466" fill="none" stroke="#000" stroke-width="2" opacity=".10"/>
+              <text id="embroidery" x="363" y="245" text-anchor="middle" dominant-baseline="middle" fill="#d9b66b" font-family="Georgia, serif" font-size="29" font-weight="700">ND</text>
+            </g>
+          </svg>
+        </div>
+        <div class="preview-bottom"><div><p class="eyebrow">THE SIGNATURE POLO</p><p id="preview-caption">Navy / Gold embroidery</p></div><span class="view-label">FRONT VIEW</span></div>
+        <p class="preview-disclaimer">Digital mockup · Actual stitching and colors may vary.</p>
+      </section>
+      <section class="editor" aria-labelledby="editor-title">
+        <div class="editor-heading"><div><p class="eyebrow">THE DETAILS ARE YOURS</p><h2 id="editor-title">Customize your polo</h2></div><button class="text-button" id="reset" type="button">Reset</button></div>
+        <form id="design-form" novalidate>
+          <div class="field-heading"><label for="embroidery-text">01 <span>Embroidery text</span></label><span id="character-count">2 / 18</span></div>
+          <input id="embroidery-text" name="text" value="ND" maxlength="18" autocomplete="off" spellcheck="false" aria-describedby="text-help design-error">
+          <p class="help" id="text-help">Your initials, name, or a little something personal. Max 18 characters.</p>
+          <fieldset class="font-field"><legend>02 <span>Choose your font</span></legend><div class="font-grid">
+            <label class="font-option"><input type="radio" name="font" value="classic" checked><span class="font-sample classic">Aa</span><span><strong>Classic Serif</strong><small>Timeless & distinguished</small></span><span class="radio-mark"></span></label>
+            <label class="font-option"><input type="radio" name="font" value="modern"><span class="font-sample modern">Aa</span><span><strong>Modern Sans</strong><small>Clean & understated</small></span><span class="radio-mark"></span></label>
+            <label class="font-option"><input type="radio" name="font" value="script"><span class="font-sample script">Aa</span><span><strong>Signature Script</strong><small>Personal & expressive</small></span><span class="radio-mark"></span></label>
+            <label class="font-option"><input type="radio" name="font" value="varsity"><span class="font-sample varsity">Aa</span><span><strong>Varsity Block</strong><small>Bold & collegiate</small></span><span class="radio-mark"></span></label>
+          </div></fieldset>
+          <div class="color-fields"><fieldset><legend>03 <span>Polo color</span></legend><div class="swatches">
+            <label title="Navy"><input type="radio" name="polo" value="navy" checked><span style="--swatch:#182b43"></span><small>Navy</small></label>
+            <label title="Forest"><input type="radio" name="polo" value="forest"><span style="--swatch:#244b40"></span><small>Forest</small></label>
+            <label title="Cream"><input type="radio" name="polo" value="cream"><span style="--swatch:#e7e2d6"></span><small>Cream</small></label>
+          </div></fieldset><fieldset><legend>04 <span>Thread color</span></legend><div class="swatches">
+            <label title="Gold"><input type="radio" name="thread" value="gold" checked><span style="--swatch:#d9b66b"></span><small>Gold</small></label>
+            <label title="Ivory"><input type="radio" name="thread" value="ivory"><span style="--swatch:#f6f1e5"></span><small>Ivory</small></label>
+            <label title="Navy"><input type="radio" name="thread" value="navy"><span style="--swatch:#182b43"></span><small>Navy</small></label>
+          </div></fieldset></div>
+          <div class="assistant"><div class="assistant-title"><span>✧ Styling assistant</span><span class="simulation-label">SIMULATED AI</span></div><label for="occasion">What are you dressing for?</label><div class="assistant-controls"><select id="occasion"><option value="everyday">Everyday wear</option><option value="formal">A formal occasion</option><option value="personal">A personal gift</option><option value="team">A team or club</option></select><button type="button" id="suggest">Suggest a font</button></div><p id="suggestion" role="status">Try a curated suggestion, then make it your own.</p><button id="apply-suggestion" type="button" class="text-button" hidden>Use this font</button></div>
+          <p id="design-error" class="error" role="alert"></p>
+          <button class="submit-button" type="submit">Submit my design</button><p class="submission-note">Prototype only. No payment or production order is placed.</p>
+        </form>
+      </section>
+    </div>
+  </main>
+  <footer><span>ND <span class="footer-light"> / </span> MADE PERSONAL.</span><span>One polo. Your point of view.</span></footer>
+  <dialog id="receipt" aria-labelledby="receipt-title"><div class="receipt-inner"><div class="success-mark">✓</div><p class="eyebrow">YOUR DESIGN, CAPTURED</p><h2 id="receipt-title">Looks like you.</h2><p>Your prototype design is submitted in this session.</p><dl id="receipt-details"></dl><p class="receipt-note">This is a simulated submission. Nothing has been sent to ND or a supplier. Download your receipt to keep a copy; refreshing clears this session.</p><button id="download" class="submit-button" type="button">Download design receipt</button><button id="edit-design" class="secondary-button" type="button">Back to my design</button><p id="download-status" role="status"></p></div></dialog>
+</body>
+</html>

@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Notre Dame Polo Designer"
+description = "A web-based customizer for University of Notre Dame polos. Choose a shirt color, personalize chest embroidery, preview the front and back, and prepare a design request for the design team."
+version = "1.0.0"
+id = "artifacts/nd-polo-designer"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25719
+
+[services.development]
+run = "pnpm --filter @workspace/nd-polo-designer run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nd-polo-designer", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/nd-polo-designer/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25719"
+BASE_PATH = "/"

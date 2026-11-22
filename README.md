@@ -1,5 +1,80 @@
 # Notre Dame Polo Designer
 
+## Current Replit source — synchronized application
+
+This repository now includes the current **React/TypeScript Notre Dame Polo Designer** source from Replit. The current application is in `artifacts/nd-polo-designer`, not the older root-level HTML/JavaScript prototype.
+
+### Current source structure
+
+- `artifacts/nd-polo-designer/`: React 19, Vite 7, TypeScript, Tailwind CSS, React Query, and the live polo preview.
+- `artifacts/nd-polo-designer/src/App.tsx`: customization form, front/back controls, submission, and confirmation summary.
+- `artifacts/nd-polo-designer/src/components/polo-fabric.tsx`: canvas-based fabric recoloring and country-inspired hem rendering.
+- `artifacts/nd-polo-designer/src/components/embroidery-text.tsx`: replaces each typed N with the interlocking ND mark; no standalone chest logo is added.
+- `artifacts/nd-polo-designer/src/lib/country-patterns.ts`: curated country/city alias matching for flag-inspired hem colors.
+- `artifacts/nd-polo-designer/public/images/`: polo images and transparent ND logo assets.
+- `artifacts/api-server/`: Express 5 backend; `src/routes/design-requests.ts` validates and saves design requests.
+- `lib/api-spec/`: OpenAPI contract and code generation; `lib/api-client-react/` and `lib/api-zod/`: generated client and validation.
+- `lib/db/`: PostgreSQL/Drizzle schema and database access.
+- `artifacts/mockup-sandbox/`: the Replit design preview sandbox, separate from the user-facing app.
+- `scripts/`, `.replit`, and per-artifact configuration: workspace tooling and Replit configuration.
+
+### Working flow and limitations
+
+1. Choose one of **12 polo colors** and four thread colors.
+2. Enter embroidery text, with a live **24-character counter/limit**. Each N is rendered as the ND mark directly on the polo; empty input leaves the chest blank.
+3. Inspect front/back views without losing entered details. Recognized country/city text selects a flag-inspired hem on both views. Unrecognized text uses a neutral geometric hem. This is curated matching, not nationality inference or AI.
+4. Supply a required name and email, plus optional notes. Missing/blank required values disable submission; native email validation checks address format. The API validates its request schema.
+5. A successful API request inserts a PostgreSQL design-request record and displays its reference and design summary. Request errors are shown without clearing form data.
+
+**No live AI model is connected.** The current React app does not yet have a font picker or the requested simulated font assistant. The assistant in the legacy source below is not part of the React app.
+
+**Email confirmation is not implemented.** Connecting Resend alone does not send emails; verified sender configuration and the application email flow remain unfinished. This source does not send emails, take payments, place orders, or notify a design/fulfillment team. The current confirmation's review-queue wording should not be treated as evidence of a staffed review process. It does not yet include all requested prototype-only disclosure/edit-before-confirmation improvements.
+
+The preview is illustrative, not a production embroidery proof. Generated hem motifs use flag colors; they do not reproduce every national flag exactly. Saving a record does not verify delivery or human review.
+
+### Development and checks
+
+Use **pnpm**, not `npm install` or the legacy root `package-lock.json`. The latter is retained as historical material, not the current dependency lock. Node.js 24 is used in the Replit workspace.
+
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm run typecheck
+PORT=25719 BASE_PATH=/ pnpm --filter @workspace/nd-polo-designer run dev
+```
+
+The API requires `DATABASE_URL` configured privately and its own `PORT`. Set up the PostgreSQL schema using `pnpm --filter @workspace/db run push` only against an intended development database, reviewing any proposed changes first. Start the API separately:
+
+```sh
+PORT=3001 pnpm --filter @workspace/api-server run dev
+```
+
+Replit's managed artifact routing connects the web app to `/api`; outside Replit, configure an equivalent reverse proxy for `/api` to the API server. Starting Vite alone does not supply the backend or a database. Never commit database URLs or other secrets.
+
+Checks actually run for this source synchronization:
+
+| Check | Actual result |
+| --- | --- |
+| `pnpm run typecheck` in current Replit workspace | Passed, including shared libraries, app, API, sandbox, and scripts |
+| `PORT=25719 BASE_PATH=/ pnpm --filter @workspace/nd-polo-designer run build` | Passed; nonfatal existing tooltip sourcemap warning |
+| `pnpm --filter @workspace/api-server run build` | Passed |
+| `node --test tests/design.test.js` in synchronized repository | 7 passed, 0 failed; these exercise **legacy prototype logic only**, not the React app |
+| Playwright browser/live suites | Preserved unchanged; **not run for this synchronization** |
+
+An initial attempt to run the legacy tests with `--experimental-default-type=module` was rejected by Node 24 before any tests ran. Retrying with the supported `node --test` command passed all seven tests; after synchronization it emits a harmless module-type detection warning.
+
+### Preserved repository material
+
+`tests/`, `playwright.config.js`, and `playwright.live.config.js` are preserved unchanged. The root `app.js`, `design.js`, `index.html`, `server.js`, `styles.css`, and `package-lock.json` are retained legacy material, **not the active React implementation**. The old browser tests target that implementation, and the live test configuration targets an existing published URL; neither suite is evidence that the synchronized source was deployed. The current root `package.json` and `.replit` are the Replit workspace configurations, so historical `npm start` / `npm run test:*` commands below are not the current workspace commands.
+
+This synchronization does **not** publish or redeploy the app, copy database records, export integration credentials, or verify that any existing published site matches this source.
+
+---
+
+## Historical README — retained for context, not current status
+
+The following original documentation and its test results describe an earlier review. Its feature counts, source-status warnings, deployment claims, and proposed work are historical. Refer to the sections above for the actual synchronized source and checks.
+
 A prototype that lets Notre Dame polo wearers customize polo and embroidery colors, preview embroidery text in real time, and submit a design request.
 
 **Open the prototype:** [notre-dame-polo-designer.replit.app](https://notre-dame-polo-designer.replit.app/)

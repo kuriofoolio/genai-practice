@@ -1,20 +1,19 @@
 {
-  "name": "nd-polo-studio",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "description": "A focused ND polo embroidery prototype with a live preview and simulated AI styling.",
+  "name": "workspace",
+  "version": "0.0.0",
+  "license": "MIT",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "test": "node --test tests/*.test.js",
-    "test:e2e": "playwright test",
-    "test:live": "playwright test --config=playwright.live.config.js"
+    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
+    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },
-  "engines": {
-    "node": ">=20"
+  "private": true,
+  "dependencies": {
+    "@replit/connectors-sdk": "^0.4.3"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.1"
+    "prettier": "^3.9.6",
+    "typescript": "~5.9.3"
   }
 }

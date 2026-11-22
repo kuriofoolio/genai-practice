@@ -1,0 +1,124 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: design-requests
+    description: Custom polo design submissions
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /design-requests:
+    post:
+      operationId: createDesignRequest
+      tags: [design-requests]
+      summary: Submit a custom polo design request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesignRequestInput"
+      responses:
+        "201":
+          description: Design request queued for the design team
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DesignRequest"
+        "400":
+          description: Invalid design request
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    DesignRequestInput:
+      type: object
+      required:
+        - name
+        - email
+        - poloColor
+        - embroideryText
+        - threadColor
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        poloColor:
+          type: string
+          enum: [white, royal-blue, navy, forest-green, gold, black, red, maroon, sky-blue, purple, charcoal, cream]
+        embroideryText:
+          type: string
+          minLength: 1
+          maxLength: 24
+        threadColor:
+          type: string
+          enum: [gold, white, navy, green]
+        notes:
+          type: string
+          maxLength: 1000
+    DesignRequest:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - poloColor
+        - embroideryText
+        - threadColor
+        - status
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        poloColor:
+          type: string
+          enum: [white, royal-blue, navy, forest-green, gold, black, red, maroon, sky-blue, purple, charcoal, cream]
+        embroideryText:
+          type: string
+        threadColor:
+          type: string
+          enum: [gold, white, navy, green]
+        notes:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [queued]
+        createdAt:
+          type: string
+          format: date-time
+

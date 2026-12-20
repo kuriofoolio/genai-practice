@@ -3,8 +3,8 @@
 A full-stack customization studio for University of Notre Dame students, alumni chapters, clubs, and international communities to personalize a Notre Dame polo—previewing polo color, thread color, interlocking ND chest embroidery, and country-inspired hem colors in real time—before sending a design request to the design team or starting a Shopify checkout.
 
 - **Repository:** [kuriofoolio/genai-practice](https://github.com/kuriofoolio/genai-practice)
-- **Live prototype:** [notre-dame-polo-designer.replit.app](https://notre-dame-polo-designer.replit.app/) *(Note: pushing to a GitHub branch does not automatically redeploy the published Replit URL; republish from Replit to update the live site.)*
-- **Demo video (Google Drive):** [_Add your public/campus-viewable Google Drive video link here before submitting on Canvas._](https://drive.google.com/file/d/1EOxutzDDH4mApInbjSWHVal62kx1vWRG/view)
+- **Live prototype:** [notre-dame-polo-designer.replit.app](https://notre-dame-polo-designer.replit.app/) 
+- **Demo video :** [_(Google Drive)._](https://drive.google.com/file/d/1EOxutzDDH4mApInbjSWHVal62kx1vWRG/view)
 - **Purchasing & Shopify technical guide:** [`docs/purchasing.md`](docs/purchasing.md)
 
 ---

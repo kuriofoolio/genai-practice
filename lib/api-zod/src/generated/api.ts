@@ -9,6 +9,72 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary Get current Shopify polo prices and availability
+ */
+export const getPoloCatalogResponseVariantsItemStockMin = 0;
+
+
+
+export const GetPoloCatalogResponse = zod.object({
+  "title": zod.string(),
+  "checkoutMode": zod.enum(['preview', 'live']),
+  "variants": zod.array(zod.object({
+  "id": zod.string(),
+  "color": zod.string(),
+  "size": zod.string(),
+  "amount": zod.string(),
+  "currency": zod.string(),
+  "available": zod.boolean(),
+  "stock": zod.int().min(getPoloCatalogResponseVariantsItemStockMin)
+}))
+})
+
+
+/**
+ * @summary Create a Shopify cart with the reviewed customization
+ */
+export const createPoloCheckoutBodyVariantIdRegExp = new RegExp('^gid://shopify/ProductVariant/[0-9]+$');
+export const createPoloCheckoutBodyQuantityMax = 50;
+
+export const createPoloCheckoutBodyDesignNameMax = 100;
+
+export const createPoloCheckoutBodyDesignEmailMax = 254;
+
+export const createPoloCheckoutBodyDesignEmbroideryTextMax = 24;
+
+export const createPoloCheckoutBodyDesignNotesMax = 1000;
+
+export const createPoloCheckoutBodyHemCountryMax = 80;
+
+export const createPoloCheckoutBodyHemColorsMax = 47;
+
+
+export const createPoloCheckoutBodyHemColorsRegExp = new RegExp('^#[a-fA-F0-9]{6}(,#[a-fA-F0-9]{6}){0,5}$');
+
+
+export const CreatePoloCheckoutBody = zod.object({
+  "variantId": zod.string().regex(createPoloCheckoutBodyVariantIdRegExp),
+  "size": zod.enum(['S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'XXXXL']),
+  "quantity": zod.int().min(1).max(createPoloCheckoutBodyQuantityMax),
+  "design": zod.object({
+  "name": zod.string().min(1).max(createPoloCheckoutBodyDesignNameMax),
+  "email": zod.email().max(createPoloCheckoutBodyDesignEmailMax),
+  "poloColor": zod.enum(['white', 'royal-blue', 'navy', 'forest-green', 'gold', 'black', 'red', 'maroon', 'sky-blue', 'purple', 'charcoal', 'cream']),
+  "embroideryText": zod.string().min(1).max(createPoloCheckoutBodyDesignEmbroideryTextMax),
+  "threadColor": zod.enum(['gold', 'white', 'navy', 'green']),
+  "notes": zod.string().max(createPoloCheckoutBodyDesignNotesMax).optional()
+}),
+  "hemCountry": zod.string().min(1).max(createPoloCheckoutBodyHemCountryMax),
+  "hemColors": zod.string().max(createPoloCheckoutBodyHemColorsMax).regex(createPoloCheckoutBodyHemColorsRegExp)
+})
+
+export const CreatePoloCheckoutResponse = zod.object({
+  "checkoutUrl": zod.url(),
+  "checkoutMode": zod.enum(['preview', 'live'])
+})
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

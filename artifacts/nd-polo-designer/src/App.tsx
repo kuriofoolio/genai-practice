@@ -1,10 +1,12 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useCreateDesignRequest, type DesignRequest } from '@workspace/api-client-react';
 import { ArrowRight, Check, CircleHelp, LockKeyhole } from 'lucide-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { EmbroideryText } from '@/components/embroidery-text';
 import { PoloFabric } from '@/components/polo-fabric';
+import { PoloPurchase } from '@/components/polo-purchase';
+import { clearDraft, emptyDraft, loadDraft, saveDraft, type Draft, type PoloColor, type Size, type ThreadColor } from '@/lib/polo-draft';
 import { countryPatterns, detectCountryPattern } from '@/lib/country-patterns';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -18,8 +20,6 @@ import {
 
 const queryClient = new QueryClient();
 
-type PoloColor = 'white' | 'royal-blue' | 'navy' | 'forest-green' | 'gold' | 'black' | 'red' | 'maroon' | 'sky-blue' | 'purple' | 'charcoal' | 'cream';
-type ThreadColor = 'gold' | 'white' | 'navy' | 'green';
 
 const poloOptions: { value: PoloColor; label: string; swatch: string }[] = [
   { value: 'white', label: 'White', swatch: '#f8f7f1' },
@@ -45,20 +45,43 @@ const threadOptions: { value: ThreadColor; label: string; swatch: string }[] = [
 
 function Home() {
   const request = useCreateDesignRequest();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [poloColor, setPoloColor] = useState<PoloColor>('white');
-  const [embroideryText, setEmbroideryText] = useState('');
-  const [threadColor, setThreadColor] = useState<ThreadColor>('gold');
-  const [notes, setNotes] = useState('');
-  const [view, setView] = useState<'front' | 'back'>('front');
+  const [initial] = useState<Draft>(() => loadDraft() ?? emptyDraft);
+  const [name, setName] = useState(initial.name);
+  const [email, setEmail] = useState(initial.email);
+  const [poloColor, setPoloColor] = useState<PoloColor>(initial.poloColor);
+  const [embroideryText, setEmbroideryText] = useState(initial.embroideryText);
+  const [threadColor, setThreadColor] = useState<ThreadColor>(initial.threadColor);
+  const [notes, setNotes] = useState(initial.notes);
+  const [view, setView] = useState<'front' | 'back'>(initial.view);
+  const [size, setSize] = useState<Size | ''>(initial.size);
+  const [quantity, setQuantity] = useState(initial.quantity);
+  const [locked, setLocked] = useState(false);
+  const draft: Draft = { name, email, poloColor, embroideryText, threadColor, notes, view, size, quantity };
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const firstRender = useRef(true);
+  const draftKey = JSON.stringify(draft);
+
+  // Persist after real edits only (skip the initial render to avoid saving a stale/empty draft).
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    saveDraft(draftRef.current);
+  }, [draftKey]);
+
+  useEffect(() => {
+    const flush = () => { if (!firstRender.current) saveDraft(draftRef.current); };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, []);
   const [submitted, setSubmitted] = useState<DesignRequest | null>(null);
   const selectedPolo = poloOptions.find((option) => option.value === poloColor)!;
   const countryPattern = detectCountryPattern(embroideryText);
-  const canSubmit = name.trim().length > 0 && email.trim().length > 0 && embroideryText.trim().length > 0 && !request.isPending;
+  const canSubmit = !locked && name.trim().length > 0 && email.trim().length > 0 && embroideryText.trim().length > 0 && !request.isPending;
+  const selectedThread = threadOptions.find((option) => option.value === threadColor)!;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canSubmit) return;
     request.mutate({
       data: {
         name: name.trim(),
@@ -81,6 +104,9 @@ function Home() {
     setEmbroideryText('');
     setThreadColor('gold');
     setNotes('');
+    setSize('');
+    setQuantity(1);
+    clearDraft();
     request.reset();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -169,10 +195,17 @@ function Home() {
             ) : (
               <>
                 <div className="form-topline">
-                  <h2>Build your polo</h2>
-                  <span className="step-count">01 — 03</span>
+                  <div className="form-heading-group">
+                    <h2>Build your polo</h2>
+                    <span className="step-count">01 — 03</span>
+                  </div>
+                  <div className="polo-price-tag" aria-label="Polo price: $35 per polo" data-testid="text-polo-price">
+                    <strong>$35</strong>
+                    <span>per polo</span>
+                  </div>
                 </div>
                 <form onSubmit={handleSubmit}>
+                 <fieldset className="buy-fieldset" disabled={locked} aria-busy={locked}>
                   <div className="section-block">
                     <div className="section-title"><span className="step-number">01</span><h3>Choose your polo color</h3><span className="section-help">Select one</span></div>
                     <div className="swatch-row" role="radiogroup" aria-label="Polo color">
@@ -192,7 +225,7 @@ function Home() {
                       <input id="embroidery" className="text-input" type="text" value={embroideryText} onChange={(event) => setEmbroideryText(event.target.value.slice(0, 24))} maxLength={24} required placeholder="Your group or chapter" data-testid="input-embroidery-text" />
                       <span className="char-count" aria-live="polite" data-testid="text-character-count">{embroideryText.length} / 24</span>
                     </div>
-                    <p className="pattern-help">The hem automatically matches country names and selected cities, including Nairobi for Kenya. Designs use flag-inspired colors, not exact flags.</p>
+                    <p className="pattern-help">Only the first N in your text becomes the ND logo; later Ns stay as letters. The hem automatically matches country names and selected cities, including Nairobi for Kenya. Designs use flag-inspired colors, not exact flags.</p>
                     <details className="pattern-help">
                       <summary>Supported countries ({countryPatterns.length})</summary>
                       <p>{countryPatterns.map((country) => country.name).join(', ')}.</p>
@@ -230,7 +263,20 @@ function Home() {
                   </button>
                   <p className="privacy-note"><LockKeyhole size={12} />Your details are only used to follow up on this request.</p>
                   {request.isError && <div className="error-message" role="alert" data-testid="status-request-error">We couldn’t send your request just now. Please check your connection and try again.</div>}
+                 </fieldset>
                 </form>
+                <PoloPurchase
+                  draft={draft}
+                  poloLabel={selectedPolo.label}
+                  poloSwatch={selectedPolo.swatch}
+                  threadLabel={selectedThread.label}
+                  threadSwatch={selectedThread.swatch}
+                  countryPattern={countryPattern ?? null}
+                  onSize={setSize}
+                  onQuantity={setQuantity}
+                  onLockChange={setLocked}
+                  persist={() => saveDraft(draftRef.current)}
+                />
               </>
             )}
           </section>

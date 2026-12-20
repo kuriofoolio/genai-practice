@@ -27,7 +27,10 @@ import type {
 import type {
   DesignRequest,
   DesignRequestInput,
-  HealthStatus
+  HealthStatus,
+  PoloCatalog,
+  PoloCheckout,
+  PoloCheckoutInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -76,6 +79,179 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetPoloCatalogUrl = () => {
+
+
+
+
+  return `/api/commerce/polo`
+}
+
+/**
+ * @summary Get current Shopify polo prices and availability
+ */
+export const getPoloCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<PoloCatalog> => {
+
+  return customFetch<PoloCatalog>(getGetPoloCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPoloCatalogQueryKey = () => {
+    return [
+    `/api/commerce/polo`
+    ] as const;
+    }
+
+
+export const getGetPoloCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getPoloCatalog>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPoloCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPoloCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPoloCatalog>>> = ({ signal }) => getPoloCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPoloCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPoloCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getPoloCatalog>>>
+export type GetPoloCatalogQueryError = ErrorType<void>
+
+
+/** @summary Get current Shopify polo prices and availability */
+export function useGetPoloCatalog<TData = Awaited<ReturnType<typeof getPoloCatalog>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPoloCatalog>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPoloCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof getPoloCatalog>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get current Shopify polo prices and availability */
+export function useGetPoloCatalog<TData = Awaited<ReturnType<typeof getPoloCatalog>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPoloCatalog>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPoloCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof getPoloCatalog>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get current Shopify polo prices and availability */
+export function useGetPoloCatalog<TData = Awaited<ReturnType<typeof getPoloCatalog>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPoloCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get current Shopify polo prices and availability */
+export function useGetPoloCatalog<TData = Awaited<ReturnType<typeof getPoloCatalog>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPoloCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPoloCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreatePoloCheckoutUrl = () => {
+
+
+
+
+  return `/api/commerce/checkout`
+}
+
+/**
+ * @summary Create a Shopify cart with the reviewed customization
+ */
+export const createPoloCheckout = async (poloCheckoutInput: PoloCheckoutInput, options?: Parameters<typeof customFetch>[1]): Promise<PoloCheckout> => {
+
+  return customFetch<PoloCheckout>(getCreatePoloCheckoutUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(poloCheckoutInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePoloCheckoutMutationKey = () => ['createPoloCheckout'] as const;
+
+export const getCreatePoloCheckoutMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPoloCheckout>>, TError,CreatePoloCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPoloCheckout>>, TError,CreatePoloCheckoutMutationVariables, TContext> => {
+
+const mutationKey = getCreatePoloCheckoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPoloCheckout>>, CreatePoloCheckoutMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPoloCheckout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePoloCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof createPoloCheckout>>>
+    export type CreatePoloCheckoutMutationBody = BodyType<PoloCheckoutInput>
+    export type CreatePoloCheckoutMutationError = ErrorType<void>
+    export type CreatePoloCheckoutMutationVariables = {data: BodyType<PoloCheckoutInput>}
+
+    /** @summary Create a Shopify cart with the reviewed customization */
+export const useCreatePoloCheckout = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPoloCheckout>>, TError,CreatePoloCheckoutMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createPoloCheckout>>,
+        TError,
+        CreatePoloCheckoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreatePoloCheckoutMutationOptions(options), queryClient);
+    }
 
 export const getHealthCheckUrl = () => {
 

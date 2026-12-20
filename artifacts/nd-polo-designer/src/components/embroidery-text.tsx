@@ -1,9 +1,11 @@
-/** Replace each typed N with the ND mark without changing the stored text. */
+import { embroideryLetters } from '../lib/embroidery-letters';
+
+/** Replace only the first typed N with the ND mark without changing stored text. */
 export function EmbroideryText({ text }: { text: string }) {
   return (
     <>
-      {Array.from(text).map((character, index) =>
-        character.toUpperCase() === 'N' ? (
+      {embroideryLetters(text).map(({ character, isLogo }, index) =>
+        isLogo ? (
           <span
             key={index}
             className="nd-embroidery-letter"

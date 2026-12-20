@@ -13,6 +13,46 @@ tags:
   - name: design-requests
     description: Custom polo design submissions
 paths:
+  /commerce/polo:
+    get:
+      operationId: getPoloCatalog
+      tags: [commerce]
+      summary: Get current Shopify polo prices and availability
+      responses:
+        "200":
+          description: Current purchasable variants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoloCatalog"
+        "503":
+          description: Store unavailable or product not configured
+  /commerce/checkout:
+    post:
+      operationId: createPoloCheckout
+      tags: [commerce]
+      summary: Create a Shopify cart with the reviewed customization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PoloCheckoutInput"
+      responses:
+        "201":
+          description: Checkout ready; this is not a paid order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PoloCheckout"
+        "400":
+          description: Invalid selection or design
+        "409":
+          description: Variant or quantity no longer available
+        "429":
+          description: Too many checkout attempts
+        "503":
+          description: Shopify temporarily unavailable
   /healthz:
     get:
       operationId: healthCheck
@@ -48,6 +88,44 @@ paths:
           description: Invalid design request
 components:
   schemas:
+    PoloVariant:
+      type: object
+      required: [id, color, size, amount, currency, available, stock]
+      properties:
+        id: { type: string }
+        color: { type: string }
+        size: { type: string }
+        amount: { type: string }
+        currency: { type: string }
+        available: { type: boolean }
+        stock: { type: integer, minimum: 0 }
+    PoloCatalog:
+      type: object
+      required: [title, checkoutMode, variants]
+      properties:
+        title: { type: string }
+        checkoutMode: { type: string, enum: [preview, live] }
+        variants:
+          type: array
+          items:
+            $ref: "#/components/schemas/PoloVariant"
+    PoloCheckoutInput:
+      type: object
+      required: [variantId, size, quantity, design, hemCountry, hemColors]
+      properties:
+        variantId: { type: string, pattern: "^gid://shopify/ProductVariant/[0-9]+$" }
+        size: { type: string, enum: [S, M, L, XL, XXL, XXXL, XXXXL] }
+        quantity: { type: integer, minimum: 1, maximum: 50 }
+        design:
+          $ref: "#/components/schemas/DesignRequestInput"
+        hemCountry: { type: string, minLength: 1, maxLength: 80 }
+        hemColors: { type: string, pattern: "^#[a-fA-F0-9]{6}(,#[a-fA-F0-9]{6}){0,5}$", maxLength: 47 }
+    PoloCheckout:
+      type: object
+      required: [checkoutUrl, checkoutMode]
+      properties:
+        checkoutUrl: { type: string, format: uri }
+        checkoutMode: { type: string, enum: [preview, live] }
     HealthStatus:
       type: object
       properties:

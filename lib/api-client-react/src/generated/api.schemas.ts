@@ -5,9 +5,43 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-export interface HealthStatus {
-  status: string;
+export interface PoloVariant {
+  id: string;
+  color: string;
+  size: string;
+  amount: string;
+  currency: string;
+  available: boolean;
+  /** @minimum 0 */
+  stock: number;
 }
+
+export type PoloCatalogCheckoutMode = typeof PoloCatalogCheckoutMode[keyof typeof PoloCatalogCheckoutMode];
+
+
+export const PoloCatalogCheckoutMode = {
+  preview: 'preview',
+  live: 'live',
+} as const;
+
+export interface PoloCatalog {
+  title: string;
+  checkoutMode: PoloCatalogCheckoutMode;
+  variants: PoloVariant[];
+}
+
+export type PoloCheckoutInputSize = typeof PoloCheckoutInputSize[keyof typeof PoloCheckoutInputSize];
+
+
+export const PoloCheckoutInputSize = {
+  S: 'S',
+  M: 'M',
+  L: 'L',
+  XL: 'XL',
+  XXL: 'XXL',
+  XXXL: 'XXXL',
+  XXXXL: 'XXXXL',
+} as const;
 
 export type DesignRequestInputPoloColor = typeof DesignRequestInputPoloColor[keyof typeof DesignRequestInputPoloColor];
 
@@ -54,6 +88,45 @@ export interface DesignRequestInput {
   threadColor: DesignRequestInputThreadColor;
   /** @maxLength 1000 */
   notes?: string;
+}
+
+export interface PoloCheckoutInput {
+  /** @pattern ^gid://shopify/ProductVariant/[0-9]+$ */
+  variantId: string;
+  size: PoloCheckoutInputSize;
+  /**
+     * @minimum 1
+     * @maximum 50
+     */
+  quantity: number;
+  design: DesignRequestInput;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  hemCountry: string;
+  /**
+     * @maxLength 47
+     * @pattern ^#[a-fA-F0-9]{6}(,#[a-fA-F0-9]{6}){0,5}$
+     */
+  hemColors: string;
+}
+
+export type PoloCheckoutCheckoutMode = typeof PoloCheckoutCheckoutMode[keyof typeof PoloCheckoutCheckoutMode];
+
+
+export const PoloCheckoutCheckoutMode = {
+  preview: 'preview',
+  live: 'live',
+} as const;
+
+export interface PoloCheckout {
+  checkoutUrl: string;
+  checkoutMode: PoloCheckoutCheckoutMode;
+}
+
+export interface HealthStatus {
+  status: string;
 }
 
 export type DesignRequestPoloColor = typeof DesignRequestPoloColor[keyof typeof DesignRequestPoloColor];
